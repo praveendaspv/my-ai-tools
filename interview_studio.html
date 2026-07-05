@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mock Interview Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #12141c;
+    --bg-panel: #1b1e29;
+    --bg-panel-raised: #22263344;
+    --line: #2c3040;
+    --accent: #c9a24b;
+    --accent-dim: #8a733a;
+    --text: #edeef2;
+    --text-soft: #8890a3;
+    --success: #6fbf8b;
+    --warning: #e0a458;
+    --error: #d97b7b;
+    --radius: 14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background: radial-gradient(ellipse 120% 80% at 50% -10%, #1c2030 0%, var(--bg) 55%);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    min-height: 100vh;
+    padding: 32px 20px 60px;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important;}
+  }
+
+  .wrap{ max-width: 1080px; margin: 0 auto; }
+
+  header{ text-align:center; margin-bottom: 36px; }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 10px;
+  }
+  h1{
+    font-family:'Fraunces', serif; font-weight: 600; font-size: 40px;
+    margin: 0 0 8px; letter-spacing: -0.01em;
+  }
+  .sub{ color: var(--text-soft); font-size: 15px; max-width: 520px; margin: 0 auto; }
+
+  .layout{
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 860px){
+    .layout{ grid-template-columns: 1fr; }
+  }
+
+  .panel{
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 22px;
+  }
+  .panel h2{
+    font-family:'Fraunces', serif; font-weight: 500; font-size: 19px; margin: 0 0 4px;
+  }
+  .panel .hint{ color: var(--text-soft); font-size: 13px; margin: 0 0 16px; line-height:1.5; }
+
+  label{ display:block; font-size: 12px; color: var(--text-soft); margin-bottom: 6px; font-family:'IBM Plex Mono', monospace; letter-spacing: 0.5px; }
+  textarea, input[type=text]{
+    width: 100%;
+    background: #0f1117;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    color: var(--text);
+    padding: 10px 12px;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 14px;
+    resize: vertical;
+  }
+  textarea:focus, input:focus{ outline: 2px solid var(--accent-dim); outline-offset: 1px; }
+
+  .field{ margin-bottom: 14px; }
+
+  button{
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-weight: 500;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 16px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+  button:active{ transform: scale(0.97); }
+  button:disabled{ opacity: 0.4; cursor: not-allowed; }
+  .btn-primary{ background: var(--accent); color: #1a1608; }
+  .btn-primary:hover:not(:disabled){ background: #d9b464; }
+  .btn-ghost{ background: transparent; border: 1px solid var(--line); color: var(--text); }
+  .btn-ghost:hover:not(:disabled){ border-color: var(--accent-dim); }
+  .btn-row{ display:flex; gap: 8px; flex-wrap: wrap; }
+
+  .qlist{ list-style:none; margin: 0 0 16px; padding:0; display:flex; flex-direction:column; gap:8px; max-height: 260px; overflow-y:auto;}
+  .qlist li{
+    background: #171a24; border: 1px solid var(--line); border-radius: 8px;
+    padding: 10px 12px; font-size: 13px; display:flex; justify-content:space-between; gap:10px; align-items:flex-start;
+  }
+  .qlist li .qtext{ flex:1; line-height:1.4; }
+  .qlist li .qnum{ color: var(--accent); font-family:'IBM Plex Mono', monospace; font-size: 12px; margin-right:6px;}
+  .qlist li button{ background:none; border:none; color: var(--text-soft); cursor:pointer; font-size: 16px; padding: 0 2px; }
+  .qlist li button:hover{ color: var(--error); }
+  .qlist .empty{ color: var(--text-soft); font-size: 13px; text-align:center; padding: 18px 0; border: 1px dashed var(--line); border-radius: 8px; }
+
+  .voice-select{ margin-bottom: 16px; }
+  select{
+    width:100%; background:#0f1117; color:var(--text); border:1px solid var(--line);
+    border-radius: 8px; padding: 9px 10px; font-size: 13px; font-family:'IBM Plex Sans', sans-serif;
+  }
+
+  /* Stage */
+  .stage{
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 30px;
+    min-height: 520px;
+    display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
+    position: relative;
+    overflow:hidden;
+  }
+  .stage::before{
+    content:''; position:absolute; inset:0;
+    background: radial-gradient(circle at 50% 0%, #2a2f4222 0%, transparent 60%);
+    pointer-events:none;
+  }
+
+  .progress{
+    font-family:'IBM Plex Mono', monospace; font-size: 12px; color: var(--text-soft);
+    letter-spacing: 1px; margin-bottom: 26px;
+  }
+  .progress span{ color: var(--accent); }
+
+  .orb-zone{ display:flex; flex-direction:column; align-items:center; margin-bottom: 22px; }
+  .orb{
+    width: 148px; height:148px; border-radius: 50%;
+    position: relative;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .orb .ring{
+    position:absolute; border-radius:50%; border: 1px solid var(--accent-dim);
+    opacity: 0.5;
+  }
+  .orb .ring.r1{ inset:0; }
+  .orb .ring.r2{ inset:-14px; opacity:0.3; }
+  .orb .ring.r3{ inset:-28px; opacity:0.15; }
+  .orb .core{
+    width: 96px; height:96px; border-radius:50%;
+    background: radial-gradient(circle at 35% 30%, #e6c67a, var(--accent) 60%, var(--accent-dim) 100%);
+    box-shadow: 0 0 30px 4px #c9a24b33;
+    transition: box-shadow 0.3s ease;
+  }
+  .orb.speaking .core{ animation: pulse-speak 1.1s ease-in-out infinite; box-shadow: 0 0 46px 10px #c9a24b55;}
+  .orb.listening .core{ animation: pulse-listen 0.9s ease-in-out infinite; box-shadow: 0 0 46px 10px #6fbf8b44;}
+  .orb.listening .core{ background: radial-gradient(circle at 35% 30%, #b7e7c8, var(--success) 60%, #3f8a5c 100%); }
+  .orb.thinking .core{ animation: spin-think 2.2s linear infinite; }
+  .orb.idle .core{ animation: breathe 3.4s ease-in-out infinite; }
+
+  @keyframes pulse-speak{ 0%,100%{ transform: scale(1);} 50%{ transform: scale(1.08);} }
+  @keyframes pulse-listen{ 0%,100%{ transform: scale(1);} 50%{ transform: scale(1.12);} }
+  @keyframes breathe{ 0%,100%{ transform: scale(1);} 50%{ transform: scale(1.03);} }
+  @keyframes spin-think{ 0%{ filter:hue-rotate(0deg);} 100%{ filter:hue-rotate(20deg);} }
+
+  .status{
+    margin-top: 16px; font-family:'IBM Plex Mono', monospace; font-size: 12px;
+    letter-spacing: 2px; text-transform: uppercase; color: var(--text-soft);
+  }
+  .status.speaking{ color: var(--accent); }
+  .status.listening{ color: var(--success); }
+
+  .question-card{
+    background: #171a24; border:1px solid var(--line); border-radius: 10px;
+    padding: 20px 24px; width:100%; max-width: 640px; text-align:center;
+    font-family:'Fraunces', serif; font-size: 21px; line-height:1.45; margin-bottom: 22px;
+  }
+
+  .transcript-box{
+    width:100%; max-width: 640px; margin-bottom: 14px;
+  }
+  .transcript-box textarea{ min-height: 90px; }
+
+  .feedback-card{
+    width:100%; max-width: 640px; border-radius: 10px; padding: 16px 20px;
+    border: 1px solid var(--line); margin-top: 6px; font-size: 14px; line-height:1.5;
+  }
+  .feedback-card.correct{ border-color: var(--success); background: #6fbf8b14; }
+  .feedback-card.partial{ border-color: var(--warning); background: #e0a45814; }
+  .feedback-card.incorrect{ border-color: var(--error); background: #d97b7b14; }
+  .feedback-verdict{ font-family:'IBM Plex Mono', monospace; text-transform:uppercase; letter-spacing:1px; font-size:12px; margin-bottom:6px; display:block; }
+  .feedback-card.correct .feedback-verdict{ color: var(--success); }
+  .feedback-card.partial .feedback-verdict{ color: var(--warning); }
+  .feedback-card.incorrect .feedback-verdict{ color: var(--error); }
+
+  .stage-controls{ display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top: 16px;}
+
+  .empty-stage{ text-align:center; color: var(--text-soft); margin-top: 100px; max-width: 380px; }
+  .empty-stage h2{ font-family:'Fraunces', serif; color: var(--text); font-size:22px; margin-bottom:8px; }
+
+  .summary{ width:100%; max-width: 640px; }
+  .summary h2{ font-family:'Fraunces', serif; text-align:center; margin-bottom: 4px; }
+  .score-big{ text-align:center; font-family:'IBM Plex Mono', monospace; font-size: 34px; color:var(--accent); margin-bottom: 20px; }
+  .summary-item{ border-bottom: 1px solid var(--line); padding: 12px 0; font-size:13px; }
+  .summary-item .q{ font-weight:500; margin-bottom:4px; }
+  .summary-item .v{ font-family:'IBM Plex Mono', monospace; font-size:11px; text-transform:uppercase; letter-spacing:1px; }
+  .v.correct{ color: var(--success); } .v.partial{ color: var(--warning); } .v.incorrect{ color: var(--error); }
+
+  .small-note{ font-size: 12px; color: var(--text-soft); margin-top: 6px; }
+  .mic-warning{ font-size: 12px; color: var(--warning); background:#e0a45814; border:1px solid var(--warning); border-radius:8px; padding:8px 12px; margin-bottom: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Mock Interview Studio</div>
+    <h1>Practice out loud.</h1>
+    <p class="sub">Add your questions and answer keys, then run the session — she'll ask each one, listen to what you say, and tell you if you nailed it.</p>
+  </header>
+
+  <div class="layout">
+    <div class="panel" id="setupPanel">
+      <h2>Prep the interview</h2>
+      <p class="hint">Add a question and, optionally, the correct answer or key points to check against. Leave the answer blank to have it judged on general accuracy instead.</p>
+
+      <div class="field">
+        <label for="qInput">Question</label>
+        <textarea id="qInput" rows="2" placeholder="e.g. What is the time complexity of binary search?"></textarea>
+      </div>
+      <div class="field">
+        <label for="aInput">Correct answer / key points (optional)</label>
+        <textarea id="aInput" rows="2" placeholder="e.g. O(log n)"></textarea>
+      </div>
+      <div class="btn-row" style="margin-bottom:18px;">
+        <button class="btn-primary" id="addQBtn">Add question</button>
+      </div>
+
+      <label>Question list</label>
+      <ul class="qlist" id="qList">
+        <li class="empty">No questions yet — add one above.</li>
+      </ul>
+
+      <div class="voice-select">
+        <label for="voiceSelect">Interviewer voice</label>
+        <select id="voiceSelect"></select>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-primary" id="startBtn" disabled>Start interview</button>
+        <button class="btn-ghost" id="clearBtn">Clear all</button>
+      </div>
+      <p class="small-note" id="apiNote"></p>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="empty-stage" id="emptyStage">
+        <h2>Studio is ready</h2>
+        <p>Add your questions on the left, pick a voice, then hit "Start interview." She'll take it from there.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const qInput = document.getElementById('qInput');
+  const aInput = document.getElementById('aInput');
+  const addQBtn = document.getElementById('addQBtn');
+  const qListEl = document.getElementById('qList');
+  const startBtn = document.getElementById('startBtn');
+  const clearBtn = document.getElementById('clearBtn');
+  const voiceSelect = document.getElementById('voiceSelect');
+  const stage = document.getElementById('stage');
+  const emptyStage = document.getElementById('emptyStage');
+  const apiNote = document.getElementById('apiNote');
+
+  let questions = []; // {q, a}
+  let voices = [];
+  let selectedVoiceIndex = null;
+
+  const recognitionSupported = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+  if(!recognitionSupported){
+    apiNote.textContent = "Note: this browser doesn't support speech-to-text, so you'll type answers instead. Try Chrome for spoken answers.";
+  }
+
+  // ---------- Question list management ----------
+  function renderQList(){
+    qListEl.innerHTML = '';
+    if(questions.length === 0){
+      qListEl.innerHTML = '<li class="empty">No questions yet — add one above.</li>';
+      startBtn.disabled = true;
+      return;
+    }
+    questions.forEach((item, i)=>{
+      const li = document.createElement('li');
+      li.innerHTML = `<span class="qtext"><span class="qnum">${String(i+1).padStart(2,'0')}</span>${escapeHtml(item.q)}</span>`;
+      const delBtn = document.createElement('button');
+      delBtn.textContent = '✕';
+      delBtn.title = 'Remove';
+      delBtn.onclick = ()=>{ questions.splice(i,1); renderQList(); };
+      li.appendChild(delBtn);
+      qListEl.appendChild(li);
+    });
+    startBtn.disabled = false;
+  }
+
+  function escapeHtml(str){
+    const d = document.createElement('div');
+    d.textContent = str;
+    return d.innerHTML;
+  }
+
+  addQBtn.onclick = ()=>{
+    const q = qInput.value.trim();
+    const a = aInput.value.trim();
+    if(!q) return;
+    questions.push({q, a});
+    qInput.value = '';
+    aInput.value = '';
+    qInput.focus();
+    renderQList();
+  };
+
+  clearBtn.onclick = ()=>{
+    questions = [];
+    renderQList();
+  };
+
+  // ---------- Voice setup ----------
+  function loadVoices(){
+    voices = window.speechSynthesis.getVoices();
+    if(voices.length === 0) return;
+    voiceSelect.innerHTML = '';
+    const femaleHints = ['female','samantha','victoria','zira','susan','karen','moira','tessa','fiona','google uk english female','google us english','alice','ava','allison','joanna','salli','kate'];
+    let bestIndex = 0;
+    let bestScore = -1;
+    voices.forEach((v, i)=>{
+      const opt = document.createElement('option');
+      opt.value = i;
+      opt.textContent = `${v.name} (${v.lang})`;
+      voiceSelect.appendChild(opt);
+      const nameLower = v.name.toLowerCase();
+      const score = femaleHints.some(h=>nameLower.includes(h)) ? 2 : (v.lang.startsWith('en') ? 1 : 0);
+      if(score > bestScore){ bestScore = score; bestIndex = i; }
+    });
+    selectedVoiceIndex = bestIndex;
+    voiceSelect.value = bestIndex;
+  }
+  voiceSelect.onchange = ()=>{ selectedVoiceIndex = parseInt(voiceSelect.value, 10); };
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+  loadVoices();
+
+  function speak(text, onEnd){
+    const utter = new SpeechSynthesisUtterance(text);
+    if(voices[selectedVoiceIndex]) utter.voice = voices[selectedVoiceIndex];
+    utter.rate = 1.0;
+    utter.pitch = 1.05;
+    utter.onend = onEnd;
+    utter.onerror = onEnd;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(utter);
+  }
+
+  // ---------- Interview session state ----------
+  let session = null; // { idx, results: [] }
+
+  startBtn.onclick = ()=>{
+    session = { idx: 0, results: [] };
+    buildStageShell();
+    runQuestion();
+  };
+
+  function buildStageShell(){
+    emptyStage.style.display = 'none';
+    stage.innerHTML = `
+      <div class="progress">QUESTION <span id="qNum">1</span> / ${questions.length}</div>
+      <div class="orb-zone">
+        <div class="orb idle" id="orb">
+          <div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div>
+          <div class="core"></div>
+        </div>
+        <div class="status" id="statusText">READY</div>
+      </div>
+      <div class="question-card" id="questionCard"></div>
+      <div id="interactionZone" style="width:100%; display:flex; flex-direction:column; align-items:center;"></div>
+    `;
+  }
+
+  function setOrbState(state, label){
+    const orb = document.getElementById('orb');
+    const status = document.getElementById('statusText');
+    orb.className = 'orb ' + state;
+    status.className = 'status ' + state;
+    status.textContent = label;
+  }
+
+  function runQuestion(){
+    const current = questions[session.idx];
+    document.getElementById('qNum').textContent = session.idx + 1;
+    document.getElementById('questionCard').textContent = current.q;
+    const zone = document.getElementById('interactionZone');
+    zone.innerHTML = '';
+    setOrbState('speaking', 'Speaking');
+
+    speak(current.q, ()=>{
+      setOrbState('idle', 'Your turn');
+      renderAnswerZone();
+    });
+  }
+
+  function renderAnswerZone(){
+    const zone = document.getElementById('interactionZone');
+    zone.innerHTML = '';
+
+    if(!recognitionSupported){
+      const warn = document.createElement('div');
+      warn.className = 'mic-warning';
+      warn.textContent = "Speech recognition isn't available in this browser — type your answer below.";
+      zone.appendChild(warn);
+    }
+
+    const box = document.createElement('div');
+    box.className = 'transcript-box';
+    box.innerHTML = `<label for="answerBox">Your answer</label><textarea id="answerBox" placeholder="${recognitionSupported ? 'Tap the mic and speak, or type here...' : 'Type your answer here...'}"></textarea>`;
+    zone.appendChild(box);
+
+    const controls = document.createElement('div');
+    controls.className = 'stage-controls';
+
+    if(recognitionSupported){
+      const micBtn = document.createElement('button');
+      micBtn.className = 'btn-ghost';
+      micBtn.textContent = '🎙 Start speaking';
+      micBtn.onclick = ()=> toggleListening(micBtn);
+      controls.appendChild(micBtn);
+    }
+
+    const submitBtn = document.createElement('button');
+    submitBtn.className = 'btn-primary';
+    submitBtn.textContent = 'Submit answer';
+    submitBtn.onclick = submitAnswer;
+    controls.appendChild(submitBtn);
+
+    const skipBtn = document.createElement('button');
+    skipBtn.className = 'btn-ghost';
+    skipBtn.textContent = 'Skip';
+    skipBtn.onclick = ()=>{
+      session.results.push({ q: questions[session.idx].q, verdict: 'skipped', feedback: 'Skipped.' });
+      advance();
+    };
+    controls.appendChild(skipBtn);
+
+    zone.appendChild(controls);
+  }
+
+  let recognizer = null;
+  let listening = false;
+  function toggleListening(btn){
+    const SpeechRecognitionImpl = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if(listening){
+      recognizer && recognizer.stop();
+      return;
+    }
+    recognizer = new SpeechRecognitionImpl();
+    recognizer.lang = 'en-US';
+    recognizer.interimResults = true;
+    recognizer.continuous = true;
+    const answerBox = document.getElementById('answerBox');
+    let finalTranscript = answerBox.value ? answerBox.value + ' ' : '';
+
+    recognizer.onstart = ()=>{
+      listening = true;
+      btn.textContent = '⏹ Stop';
+      setOrbState('listening', 'Listening');
+    };
+    recognizer.onresult = (event)=>{
+      let interim = '';
+      for(let i = event.resultIndex; i < event.results.length; i++){
+        const transcript = event.results[i][0].transcript;
+        if(event.results[i].isFinal){ finalTranscript += transcript + ' '; }
+        else { interim += transcript; }
+      }
+      answerBox.value = (finalTranscript + interim).trim();
+    };
+    recognizer.onerror = ()=>{ listening = false; btn.textContent = '🎙 Start speaking'; setOrbState('idle', 'Your turn'); };
+    recognizer.onend = ()=>{
+      listening = false;
+      btn.textContent = '🎙 Start speaking';
+      setOrbState('idle', 'Your turn');
+    };
+    recognizer.start();
+  }
+
+  async function submitAnswer(){
+    if(recognizer && listening) recognizer.stop();
+    const answerBox = document.getElementById('answerBox');
+    const userAnswer = answerBox.value.trim();
+    const current = questions[session.idx];
+
+    setOrbState('thinking', 'Reviewing');
+    const zone = document.getElementById('interactionZone');
+    zone.querySelectorAll('button').forEach(b=>b.disabled = true);
+
+    const verdictResult = await verifyAnswer(current.q, current.a, userAnswer);
+    session.results.push({ q: current.q, verdict: verdictResult.verdict, feedback: verdictResult.feedback });
+
+    showFeedback(verdictResult);
+  }
+
+  function showFeedback(result){
+    setOrbState('idle', 'Reviewed');
+    const zone = document.getElementById('interactionZone');
+    const card = document.createElement('div');
+    card.className = 'feedback-card ' + result.verdict;
+    const verdictLabel = result.verdict === 'correct' ? 'Correct' : result.verdict === 'partial' ? 'Partially correct' : 'Incorrect';
+    card.innerHTML = `<span class="feedback-verdict">${verdictLabel}</span>${escapeHtml(result.feedback)}`;
+    zone.appendChild(card);
+
+    const nextBtn = document.createElement('button');
+    nextBtn.className = 'btn-primary';
+    nextBtn.style.marginTop = '16px';
+    nextBtn.textContent = session.idx < questions.length - 1 ? 'Next question' : 'See summary';
+    nextBtn.onclick = advance;
+    zone.appendChild(nextBtn);
+  }
+
+  function advance(){
+    session.idx++;
+    if(session.idx >= questions.length){
+      showSummary();
+    } else {
+      runQuestion();
+    }
+  }
+
+  function showSummary(){
+    const correctCount = session.results.filter(r=>r.verdict === 'correct').length;
+    const partialCount = session.results.filter(r=>r.verdict === 'partial').length;
+    stage.innerHTML = `
+      <div class="summary">
+        <h2>Session complete</h2>
+        <div class="score-big">${correctCount}/${questions.length}</div>
+        <p style="text-align:center; color:var(--text-soft); font-size:13px; margin-top:-14px; margin-bottom:20px;">${partialCount} partially correct</p>
+        <div id="summaryList"></div>
+        <div class="btn-row" style="justify-content:center; margin-top:20px;">
+          <button class="btn-primary" id="restartBtn">Run again</button>
+        </div>
+      </div>
+    `;
+    const list = document.getElementById('summaryList');
+    session.results.forEach((r, i)=>{
+      const div = document.createElement('div');
+      div.className = 'summary-item';
+      const vLabel = r.verdict === 'correct' ? 'Correct' : r.verdict === 'partial' ? 'Partial' : r.verdict === 'skipped' ? 'Skipped' : 'Incorrect';
+      div.innerHTML = `<div class="q">${i+1}. ${escapeHtml(r.q)}</div><div class="v ${r.verdict}">${vLabel}</div><div style="color:var(--text-soft); margin-top:4px;">${escapeHtml(r.feedback)}</div>`;
+      list.appendChild(div);
+    });
+    document.getElementById('restartBtn').onclick = ()=>{
+      session = { idx: 0, results: [] };
+      buildStageShell();
+      runQuestion();
+    };
+  }
+
+  // ---------- Answer verification (Claude API, with local fallback) ----------
+  async function verifyAnswer(question, answerKey, userAnswer){
+    if(!userAnswer){
+      return { verdict: 'incorrect', feedback: 'No answer was given.' };
+    }
+    try{
+      const systemPrompt = `You are grading a mock interview answer. Respond ONLY with raw JSON, no markdown fences, no preamble. Format exactly: {"verdict":"correct"|"partial"|"incorrect","feedback":"one or two sentence explanation, speak directly to the candidate as 'you'"}. Be fair but rigorous. If a reference answer/key points are given, grade against them. If none are given, grade against general factual/professional accuracy for the question.`;
+      const userPrompt = `Question: ${question}\nReference answer / key points: ${answerKey ? answerKey : '(none provided — judge on general accuracy)'}\nCandidate's answer: ${userAnswer}`;
+
+      const response = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "claude-sonnet-4-6",
+          max_tokens: 300,
+          system: systemPrompt,
+          messages: [{ role: "user", content: userPrompt }]
+        })
+      });
+      const data = await response.json();
+      const textBlock = (data.content || []).find(b => b.type === 'text');
+      if(!textBlock) throw new Error('No text in response');
+      const cleaned = textBlock.text.replace(/```json|```/g, '').trim();
+      const parsed = JSON.parse(cleaned);
+      if(!['correct','partial','incorrect'].includes(parsed.verdict)) throw new Error('Bad verdict');
+      return parsed;
+    } catch(err){
+      return localFallbackGrade(answerKey, userAnswer);
+    }
+  }
+
+  function localFallbackGrade(answerKey, userAnswer){
+    if(!answerKey){
+      return { verdict: 'partial', feedback: "Couldn't reach the grading service, and no answer key was provided, so this needs your own judgment call." };
+    }
+    const norm = s => s.toLowerCase().replace(/[^\w\s]/g,'').split(/\s+/).filter(Boolean);
+    const keyWords = new Set(norm(answerKey));
+    const ansWords = new Set(norm(userAnswer));
+    let hits = 0;
+    keyWords.forEach(w=>{ if(ansWords.has(w)) hits++; });
+    const ratio = keyWords.size ? hits / keyWords.size : 0;
+    if(ratio >= 0.6) return { verdict: 'correct', feedback: "Grading service was unreachable, but your answer overlaps closely with the key points (offline keyword check)." };
+    if(ratio >= 0.25) return { verdict: 'partial', feedback: "Grading service was unreachable — your answer touches on some key points but seems to be missing others (offline keyword check)." };
+    return { verdict: 'incorrect', feedback: "Grading service was unreachable, and your answer doesn't overlap much with the key points (offline keyword check)." };
+  }
+
+})();
+</script>
+</body>
+</html>
